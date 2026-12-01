@@ -1,0 +1,88 @@
+0.1 — The AI Landscape
+
+Stage 0 — Foundations · 3 h · Status: done (2026-12-01)
+
+1. My ELI5
+
+Normal programming is giving the computer a recipe you wrote yourself. Machine learning is showing the computer thousands of examples and letting it work out the recipe on its own. The recipe it learns lives inside billions of numbers (weights), so nobody can read it — you can only taste-test it on examples it has never seen. An LLM is a model that learned one skill extremely well: guessing the next piece of text. An AI engineer builds everything around that imperfect guesser — the data, the tools, the checks and the alarms when it gets worse.
+
+2. Feynman explanation
+Programming vs machine learning
+
+In ordinary programming I write the rules: data + rules → answer. The behaviour is exact and I can review the code. In machine learning the model learns the rules from examples: data + answers → rules (the model). The learned behaviour is probabilistic — the model says "87% likely fraud", and I choose the threshold.
+
+Why a model must be measured, not read
+
+The learned rules are spread across millions or billions of weights. There is no line of code to review and no place where a fact "lives". So the only way to know whether it works is to measure it on test data it has never seen (evaluation), and to keep measuring in production (monitoring), because models degrade when the world changes (drift). Unit tests check logic I wrote; evaluation checks behaviour the model learned.
+
+When rules beat ML
+
+When an exact algorithm exists. Example: IBAN validation has an official mod-97 checksum — 20 lines of code, 100% correct, instant, free and unit-testable. An LLM would be slower, cost money, sometimes be wrong and be hard to audit. Same for interest calculation, limits, tax and anything that must be exactly reproducible or explainable by law.
+
+Gaps found (re-read these)
+[ ] Why we measure a model — I first linked it to cost; the real reason is that behaviour lives in weights and cannot be read.
+[ ] When rules beat ML — I first answered "RAG"; RAG is an LLM technique, not a rules case.
+[ ] Evaluation vs monitoring — needed a second explanation (before release vs after release).
+3. Interview answers
+
+Q1. What is the difference between AI, ML, deep learning and generative AI? Give an example of AI that is not ML. They are nested circles: AI ⊃ ML ⊃ DL ⊃ GenAI.
+
+AI — any system doing a task that normally needs human intelligence; learning is not required.
+ML — systems that learn behaviour from data instead of hand-written rules (credit scoring, spam filters).
+Deep learning — ML with multi-layer neural networks that learn features from raw data (Face ID, OCR).
+Generative AI — DL models that create new content (LLMs like Claude, image models like Midjourney).
+AI that is not ML: a rule-based fraud engine, a chess engine like Deep Blue (search + hand-written evaluation), A* route finding.
+
+Q2. What changes when you move from ordinary programming to ML, and what does that do to testing? Rules are learned, not written, so behaviour becomes probabilistic and cannot be verified by reading code. Testing shifts from unit tests to evaluation: a held-out test set the model never saw, metrics (precision, recall, accuracy), and repeated runs because outputs can vary. In production you also need monitoring and drift detection, because the model can degrade when real-world data changes — ordinary code does not have that problem.
+
+Q3. What separates an AI demo (a wrapper around an API) from a production AI system? A wrapper is app → model API → answer. Production adds everything around the model: clean and permissioned data, retrieval (RAG) and tools for real facts, output checks and guardrails, an evaluation pipeline that proves quality before every release, cost control, and monitoring with drift alerts after release.
+
+A demo proves it can work. A production system proves it does work, keeps working, and tells you when it stops.
+
+Q4. A PM wants "AI" to validate IBAN numbers in a payment form. What do you recommend, and why? No AI. IBAN has an official mod-97 checksum: plain code is 100% correct, instant, free, unit-testable and auditable. An LLM could help only with a different problem — extracting an IBAN from free text ("send 50 AZN to my mum, AZ21NABZ…") — and even then the extracted value is validated by code. Rule of thumb: start at the lowest rung — code/rules → search/SQL → classic ML → LLM → agent — and climb only when needed.
+
+Q5. AI Engineer vs ML Engineer vs AI Architect: who owns the choice of vector database, a better training recipe, and a new RAG feature?
+
+Vector database — AI Engineer (AI Architect if it is an org-wide standard).
+Better training recipe — ML Engineer (AI Researcher if it is a new method).
+New RAG feature — AI Engineer. The architect owns cross-cutting decisions: which model, RAG vs fine-tuning, open-weight vs API, cost, security and compliance.
+
+Q6. Follow-up: how would you prove the feature works? Build a task-specific eval set from real user data (e.g. 300 real questions with correct answers), define metrics, set a release threshold, and run it on every prompt or model change. Public benchmarks only help shortlist models; my own eval set makes the final decision. After launch: monitor quality (user feedback, sampled reviews), latency, cost per request, and alert on drift.
+
+4. Q&A that clicked for me
+
+Where does Claude "find" its answers? It doesn't search anywhere by default. Knowledge learned in training is encoded in its weights. For each answer it turns my text into tokens, runs them through the weights, computes probabilities for the next token, picks one, and repeats. Only when tools (web search) or RAG are added does external text get placed into the context.
+
+What are weights? Numbers that say how much each input influences the output. Training starts with random weights and nudges them (predict → loss → nudge) until predictions are good. "70B" means 70 billion weights. Knowledge is spread across many weights, never stored in one place.
+
+What actually gets deployed? Three things: weights (the learned knowledge), the vocabulary (~100k tokens — where the words come from), and the architecture code (how to compute with the weights). The training data itself is gone.
+
+The model computes with its weights and picks tokens from its vocabulary.
+
+Is the vocabulary the training data? No. The vocabulary is a small fixed list of tokens (word pieces) built by a tokenizer before training. Training data is trillions of tokens of text that the model learns from and then no longer needs.
+
+Lego: training data = millions of built houses; vocabulary = brick types; weights = the building instructions.
+
+Is a weight the same as an embedding? No. An embedding is a vector representing one token's meaning; the embedding table is one part of the weights (~1% in a large model). In RAG, "embedding" means a vector for a whole text chunk, produced by a separate embedding model and stored in a vector DB.
+
+How is a model like Fable or Opus created? Data collection and cleaning → pretraining (self-supervised next-token prediction on trillions of tokens, thousands of GPUs, months) → base model → post-training (SFT + RLHF / Constitutional AI) → instruct model → evaluation (benchmarks, red teaming) → deployment. Creating a model = training it; done by research scientists, research/ML engineers, infra, data, post-training, safety and eval teams. AI engineers build on top of it.
+
+Training vs inference Training changes the weights (months, Anthropic's teams). Inference uses frozen weights (seconds, every request). The model does not learn from my chats; conversation "memory" is just messages placed in the context window.
+
+Why can any answer be wrong? The model picks the most probable next token, not the true one, and says guesses with the same confidence as facts (hallucination). Riskier for rare facts, events after the knowledge cutoff, exact numbers, multi-step maths and niche local topics. Mitigations: RAG, tools, validation, evaluation, human-in-the-loop.
+
+Why isn't Midjourney an LLM? LLM = next-token prediction over text tokens. Midjourney is a diffusion model: it starts from noise and denoises an image step by step; text only guides it. Both are GenAI. Claude reading images is a multimodal LLM — images become tokens, output is still text.
+
+Context window Everything the model can see in one request: system prompt, history, tools, RAG documents and its own output. Current Claude models: ~1M tokens in, up to 128K out. Bigger isn't automatically better (context rot), so curating context still matters — that's why RAG stays useful.
+
+Tokens and cost in Azerbaijani I measured 4 parallel EN/AZ banking sentences: Azerbaijani took ×2.1 tokens (OpenAI cl100k) and ×2.7 (old Anthropic tokenizer). Small sample and old tokenizers — the real number must be measured with the production model's tokenizer on real messages. Lesson: don't guess, measure.
+
+Open-weight vs closed models Open-weight (Llama, Qwen, Mistral, DeepSeek, Gemma, gpt-oss) — weights can be downloaded and run locally (Ollama, LM Studio, MLX, llama.cpp; vLLM for production); data stays in-house; licenses differ. Closed (Claude, GPT, Gemini) — API only, strongest models. "Open-weight" ≠ "open source": training data and code are usually not released.
+
+Is a claude.ai Project with uploaded books RAG? Yes — managed RAG: ingestion → chunking → embeddings → retrieval → augmentation → generation. With little knowledge it may load everything into context instead (long-context, not RAG). In Stage 6 I build my own RAG and own every one of those decisions.
+
+5. Key takeaways
+Only the model is learned; everything around it is engineering — and that's where most production work happens.
+Learned behaviour is probabilistic → measure it (evaluation before release, monitoring after).
+Exactness belongs to code; language and understanding belong to the LLM.
+Climb the ladder only when needed: rules → SQL → classic ML → LLM → agent.
