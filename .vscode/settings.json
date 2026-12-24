@@ -1,0 +1,20 @@
+{
+    "code-runner.executorMap": {
+        "python": "/Users/004818/.local/share/virtualenvs/ai-engineering-qkXetTb4/bin/python3 -u",
+        "javascript": "node",
+        "typescript": "ts-node",
+        "java": "cd $dir && javac $fileName && java $fileNameWithoutExt",
+        "c": "cd $dir && gcc $fileName -o $fileNameWithoutExt && $dir$fileNameWithoutExt",
+        "cpp": "cd $dir && g++ $fileName -o $fileNameWithoutExt && $dir$fileNameWithoutExt",
+        "csharp": "cd $dir && mcs $fileName && mono $fileNameWithoutExt.exe",
+        "php": "php",
+        "ruby": "ruby",
+        "go": "go run",
+        "lua": "lua",
+        "groovy": "groovy",
+        "powershell": "powershell -ExecutionPolicy ByPass -File",
+        "bat": "cmd /c",
+        "shellscript": "/bin/bash"
+    },
+    "python-envs.defaultEnvManager": "ms-python.python:pipenv"
+}
