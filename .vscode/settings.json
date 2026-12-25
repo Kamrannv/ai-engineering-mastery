@@ -16,5 +16,5 @@
         "bat": "cmd /c",
         "shellscript": "/bin/bash"
     },
-    "python-envs.defaultEnvManager": "ms-python.python:pipenv"
+    "python-envs.defaultEnvManager": "ms-python.python:system"
 }
