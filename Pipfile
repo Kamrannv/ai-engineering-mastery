@@ -16,6 +16,8 @@ langchain-huggingface = "*"
 langchain-chroma = "*"
 tiktoken = "*"
 truststore = "*"
+langchain-groq = "*"
+langchain-tavily = "*"
 
 [dev-packages]
 
