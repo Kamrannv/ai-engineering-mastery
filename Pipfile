@@ -18,6 +18,7 @@ tiktoken = "*"
 truststore = "*"
 langchain-groq = "*"
 langchain-tavily = "*"
+pydantic = "*"
 
 [dev-packages]
 
